@@ -1,0 +1,1 @@
+// app/types/payment.type.ts

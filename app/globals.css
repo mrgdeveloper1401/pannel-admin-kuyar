@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* تعریف توکن‌ها به صورت inline برای پشتیبانی از تم داینامیک */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dana), ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-elevated: var(--bg-elevated);
+
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-base: var(--border-base);
+  --color-border-strong: var(--border-strong);
+
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* =========================================
+   تم روشن (پیش‌فرض) - بر اساس عکس سایت کویار
+   ========================================= */
+:root {
+  /* پس‌زمینه‌ها */
+  --bg-primary: #fcfbfe; /* سفید با ته‌مایه خیلی ملایم بنفش */
+  --bg-secondary: #ffffff; /* سفید خالص برای کارت‌ها */
+  --bg-elevated: #f3f0f9; /* برای المان‌های بالاتر مثل هاور */
+
+  /* متن‌ها */
+  --fg-primary: #1a1a1a; /* مشکی/خاکستری تیره برای خوانایی بالا */
+  --fg-secondary: #4b5563; /* خاکستری برای متن‌های فرعی */
+  --fg-muted: #9ca3af; /* خاکستری روشن برای متن‌های کم‌اهمیت‌تر */
+
+  /* بوردرها (با ته‌مایه بنفش) */
+  --border-subtle: rgba(124, 58, 237, 0.1);
+  --border-base: rgba(124, 58, 237, 0.2);
+  --border-strong: rgba(124, 58, 237, 0.4);
+
+  /* رنگ برند (بنفش اصلی سایت) */
+  --brand-400: #9333ea; /* بنفش روشن‌تر برای هاور */
+  --brand-500: #7c3aed; /* رنگ اصلی دکمه‌ها در عکس */
+  --brand-600: #6d28d9; /* بنفش تیره‌تر */
+
+  color-scheme: light;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* =========================================
+   تم تیره - (اگر سایت حالت شب داشت)
+   ========================================= */
+html.dark {
+  /* پس‌زمینه‌ها */
+  --bg-primary: #0f0a1a; /* مشکی با ته‌مایه بنفش */
+  --bg-secondary: #171124;
+  --bg-elevated: #1f172e;
+
+  /* متن‌ها */
+  --fg-primary: #f8fafc;
+  --fg-secondary: rgba(248, 250, 252, 0.7);
+  --fg-muted: rgba(248, 250, 252, 0.4);
+
+  /* بوردرها */
+  --border-subtle: rgba(147, 51, 234, 0.2);
+  --border-base: rgba(147, 51, 234, 0.3);
+  --border-strong: rgba(147, 51, 234, 0.6);
+
+  /* رنگ برند در حالت تیره (کمی روشن‌تر برای دیده شدن) */
+  --brand-400: #a855f7; 
+  --brand-500: #9333ea; 
+  --brand-600: #7c3aed;
+
+  color-scheme: dark;
 }
