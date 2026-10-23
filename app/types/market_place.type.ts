@@ -1,1 +1,0 @@
-// app/types/market_type.ts

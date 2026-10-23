@@ -3,6 +3,8 @@ import axios from "axios";
 
 export const baseurl = process.env.NEXT_PUBLIC_API_URL;
 
+export const mapApiKey = process.env.NEXT_PUBLIC_MAP_API_KEY
+
 export const api = axios.create({
   baseURL: baseurl,
   timeout: 10000,

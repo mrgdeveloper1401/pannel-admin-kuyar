@@ -19,12 +19,8 @@ async function getUsers(search?: string, page?: string) {
   const token = (await cookies()).get("access_token")?.value;
   const url = new URL(`${baseurl}/admin/auth/users/`);
 
-  // طبق Swagger شما، فیلدهای مجاز برای جستجو phone, email, username هستند.
-  // ما جستجوی کاربر را روی phone و username اعمال می‌کنیم (چون معمولاً کاربر با این دو جستجو می‌کند)
   if (search) {
     url.searchParams.append("phone", search);
-    // اگر بک‌اند امکان OR زدن بین فیلدها را بدهد، می‌توانید username را هم اضافه کنید.
-    // اگر نه، کاربر باید دقیقاً شماره تلفن وارد کند.
   }
 
   if (page) url.searchParams.append("page", page);
@@ -73,19 +69,26 @@ export default async function UsersPage({
 
       {/* نوار جستجو و فیلتر */}
       <div className="flex flex-col gap-3 sm:flex-row">
-        <form className="relative flex-1" method="GET">
-          <Search className="absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-fg-muted" />
-          <input
-            name="search"
-            defaultValue={search}
-            placeholder="جستجو بر اساس شماره موبایل..."
-            className="w-full rounded-xl border border-border-base bg-bg-secondary py-3 pr-10 pl-4 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
-          />
+        <form className="flex flex-col gap-3 sm:flex-row w-full" method="GET">
+          <div className="relative flex-1">
+            <Search className="absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-fg-muted" />
+            <input
+              name="search"
+              defaultValue={search}
+              placeholder="جستجو بر اساس شماره موبایل..."
+              className="w-full rounded-xl border border-border-base bg-bg-secondary py-3 pr-10 pl-4 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+            />
+          </div>
+
+          {/* 👈 دکمه جستجو باید داخل فرم باشد */}
+          <button
+            type="submit"
+            className="flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-600 shadow-lg shadow-brand-500/25"
+          >
+            <Filter className="h-4 w-4" />
+            جستجو
+          </button>
         </form>
-        <button className="flex items-center justify-center gap-2 rounded-xl border border-border-base bg-bg-secondary px-5 py-3 text-sm font-medium text-fg-secondary transition hover:bg-brand-500/5 hover:text-brand-500">
-          <Filter className="h-4 w-4" />
-          فیلترها
-        </button>
       </div>
 
       {/* جدول کاربران */}

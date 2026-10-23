@@ -12,9 +12,9 @@ export default async function EditAddressPage({
   const { id, addressId } = await params;
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/users/login");
+  if (!token) redirect("/dashboard/login");
 
-  // دریافت اطلاعات فعلی آدرس
+  // دریافت اطلاعات آدرس فعلی
   let address = null;
   try {
     const res = await fetch(`${baseurl}/admin/auth/users/${id}/user_address/${addressId}/`, {
@@ -30,5 +30,17 @@ export default async function EditAddressPage({
     return <div className="text-center text-rose-500 mt-10">آدرس یافت نشد.</div>;
   }
 
-  return <AddressForm token={token} userId={id} mode="edit" initialData={address} />;
+  // 👈 دریافت لیست استان‌ها
+  let states = [];
+  try {
+    const res = await fetch(`${baseurl}/core/states`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (res.ok) states = await res.json();
+  } catch (error) {
+    console.error("Error fetching states:", error);
+  }
+
+  return <AddressForm token={token} userId={id} mode="edit" initialData={address} states={states} />;
 }

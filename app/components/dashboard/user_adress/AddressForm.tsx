@@ -1,18 +1,30 @@
 // app/components/dashboard/user_adress/AddressForm.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, MapPin, Loader2, CheckCircle2 } from "lucide-react";
-import { api } from "@/app/utils/config";
+import { api, baseurl } from "@/app/utils/config";
 import { UserAddressType } from "@/app/types/users.type";
+
+interface StateType {
+  id: number;
+  name: string;
+}
+
+interface CityType {
+  id: number;
+  name: string;
+  state_id: number;
+}
 
 interface Props {
   token: string;
   userId: string;
   mode: "create" | "edit";
   initialData?: UserAddressType;
+  states: StateType[];
 }
 
 export default function AddressForm({
@@ -20,28 +32,75 @@ export default function AddressForm({
   userId,
   mode,
   initialData,
+  states,
 }: Props) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // استیت‌های مربوط به شهرها
+  const [cities, setCities] = useState<CityType[]>([]);
+  const [isCitiesLoading, setIsCitiesLoading] = useState(false);
+
   const [formData, setFormData] = useState({
     title: initialData?.title || "",
     address_line: initialData?.address_line || "",
     postal_code: initialData?.postal_code || "",
-    state_id: initialData?.state_id || 1,
-    city_id: initialData?.city_id || 1,
-    neighborhood_id: initialData?.neighborhood_id || 1,
+    state_id: initialData?.state_id || "",
+    city_id: initialData?.city_id || "",
+    neighborhood_id: initialData?.neighborhood_id || "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // 👈 ۱. تابع هندل کردن تغییرات فرم (که جا افتاده بود)
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    // اگر استان تغییر کرد، شناسه شهر را ریست می‌کنیم
+    if (name === "state_id") {
+      setCities([]);
+      setFormData((prev) => ({ ...prev, state_id: value, city_id: "" }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
   };
+
+  // ۲. دریافت شهرها بر اساس استان
+  useEffect(() => {
+    // اگر استانی انتخاب نشده باشد، اصلاً درخواستی نمی‌فرستیم
+    if (!formData.state_id) return;
+
+    const fetchCities = async (stateId: number) => {
+      setIsCitiesLoading(true);
+      try {
+        const res = await fetch(`${baseurl}/core/states/${stateId}/cities`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setCities(data);
+        }
+      } catch (err) {
+        console.error("Error fetching cities:", err);
+      } finally {
+        setIsCitiesLoading(false);
+      }
+    };
+
+    fetchCities(Number(formData.state_id));
+  }, [formData.state_id, token]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    // اعتبارسنجی
+    if (!formData.state_id || !formData.city_id) {
+      setError("لطفاً استان و شهر را انتخاب کنید.");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -169,35 +228,47 @@ export default function AddressForm({
             </div>
           </div>
 
-          {/* شناسه استان و شهر (چون در مدل شما فقط ID است) */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-medium text-fg-primary">
-                شناسه استان (State ID)
+                استان
               </label>
-              <input
+              <select
                 name="state_id"
-                type="number"
                 value={formData.state_id}
                 onChange={handleChange}
                 required
-                dir="ltr"
-                className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
-              />
+                className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              >
+                <option value="">انتخاب استان...</option>
+                {states.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="mb-2 block text-sm font-medium text-fg-primary">
-                شناسه شهر (City ID)
+                شهر
               </label>
-              <input
+              <select
                 name="city_id"
-                type="number"
                 value={formData.city_id}
                 onChange={handleChange}
                 required
-                dir="ltr"
-                className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
-              />
+                disabled={!formData.state_id || isCitiesLoading}
+                className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50"
+              >
+                <option value="">
+                  {isCitiesLoading ? "در حال دریافت شهرها..." : "انتخاب شهر..."}
+                </option>
+                {cities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

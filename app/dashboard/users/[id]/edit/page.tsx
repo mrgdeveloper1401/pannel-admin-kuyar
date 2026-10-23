@@ -18,7 +18,7 @@ export default async function EditUserPage({
   const token = (await cookies()).get("access_token")?.value;
 
   if (!token) {
-    redirect("/dashboard/users/login");
+    redirect("/dashboard/login");
   }
 
   // دریافت اطلاعات کاربر

@@ -38,9 +38,9 @@ export default async function AdminDashboardPage() {
       icon: Building2,
     },
     {
-      title: "چت و مکالمه",
-      href: "/dashboard/chat",
-      icon: MessageSquare,
+      title: "تیکت‌های پشتیبانی",
+      href: "/dashboard/tickets",
+      icon: MessageSquare, // از lucide-react ایمپورت شود
     },
     // {
     //   title: "مشترکین",
@@ -106,7 +106,6 @@ export default async function AdminDashboardPage() {
 
       {/* بخش دسترسی سریع */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        
         {/* ستون سمت راست: دسترسی‌های سریع (اشغال ۲ ستون از ۳ ستون) */}
         <div className="lg:col-span-2 space-y-4">
           <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
@@ -114,7 +113,7 @@ export default async function AdminDashboardPage() {
               <LayoutGrid className="h-5 w-5 text-brand-500" />
               <h2 className="text-lg font-bold text-fg-primary">دسترسی سریع</h2>
             </div>
-            
+
             {/* گرید ۳ ستونه برای دسترسی‌ها */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {quickLinks.map((link) => (
@@ -134,12 +133,16 @@ export default async function AdminDashboardPage() {
         {/* ستون سمت چپ: راهنمای سیستم */}
         <div className="flex flex-col rounded-2xl border border-border-subtle bg-bg-secondary p-6">
           <div>
-            <h2 className="mb-3 text-lg font-bold text-fg-primary">راهنمای سیستم</h2>
+            <h2 className="mb-3 text-lg font-bold text-fg-primary">
+              راهنمای سیستم
+            </h2>
             <p className="text-sm leading-7 text-fg-secondary">
-              به پنل مدیریت کوی‌یار خوش آمدید. از این بخش می‌توانید به تمامی سرویس‌های بک‌اند (کاربران، ساختمان‌ها، مارکت پلیس و ...) دسترسی داشته باشید.
+              به پنل مدیریت کوی‌یار خوش آمدید. از این بخش می‌توانید به تمامی
+              سرویس‌های بک‌اند (کاربران، ساختمان‌ها، مارکت پلیس و ...) دسترسی
+              داشته باشید.
             </p>
           </div>
-          
+
           <div className="mt-auto border-t border-border-subtle pt-5">
             <Link
               href="/"
@@ -150,7 +153,6 @@ export default async function AdminDashboardPage() {
             </Link>
           </div>
         </div>
-
       </div>
     </div>
   );
