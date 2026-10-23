@@ -1,9 +1,10 @@
 // app/utils/config.ts
 import axios from "axios";
 
-export const baseurl = process.env.NEXT_PUBLIC_API_URL;
+export const baseurl =
+  process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL;
 
-export const mapApiKey = process.env.NEXT_PUBLIC_MAP_API_KEY
+export const mapApiKey = process.env.NEXT_PUBLIC_MAP_API_KEY;
 
 export const api = axios.create({
   baseURL: baseurl,
@@ -15,14 +16,16 @@ export const api = axios.create({
 
 export const convertToEnglishDigits = (input: string | number): string => {
   if (input === null || input === undefined) return "";
-  
+
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
   const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
-  
-  return input
-    .toString()
-    // جایگزینی اعداد فارسی با معادل انگلیسی
-    .replace(/[۰-۹]/g, (d) => persianDigits.indexOf(d).toString())
-    // جایگزینی اعداد عربی با معادل انگلیسی
-    .replace(/[٠-٩]/g, (d) => arabicDigits.indexOf(d).toString());
+
+  return (
+    input
+      .toString()
+      // جایگزینی اعداد فارسی با معادل انگلیسی
+      .replace(/[۰-۹]/g, (d) => persianDigits.indexOf(d).toString())
+      // جایگزینی اعداد عربی با معادل انگلیسی
+      .replace(/[٠-٩]/g, (d) => arabicDigits.indexOf(d).toString())
+  );
 };
