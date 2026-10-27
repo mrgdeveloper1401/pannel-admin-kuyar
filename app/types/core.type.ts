@@ -6,3 +6,19 @@ export type DashboardStats = {
   building_count: number;
 };
 
+export type PublicNotificationType = {
+  id: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  title: string;
+  description: string;
+  link: string;
+};
+
+export type PublicNotificationsResponse = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: PublicNotificationType[];
+};

@@ -3,10 +3,9 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { deleteUserNotificationAction } from "@/app/actions/user.action";
+import { deleteNotificationAction } from "@/app/actions/notification.action";
 
 export default function DeleteNotificationButton({
-  userId,
   notificationId,
 }: {
   userId: string;
@@ -17,7 +16,7 @@ export default function DeleteNotificationButton({
   const handleDelete = async () => {
     if (!window.confirm("آیا از حذف این اعلان مطمئن هستید؟")) return;
     setIsDeleting(true);
-    const result = await deleteUserNotificationAction(userId, notificationId);
+    const result = await deleteNotificationAction(notificationId);
     if (result?.error) {
       alert(result.error);
       setIsDeleting(false);

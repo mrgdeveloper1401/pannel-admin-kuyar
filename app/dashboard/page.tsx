@@ -6,7 +6,7 @@ import {
   Building2,
   MessageSquare,
   ShoppingBag,
-  UserPlus,
+  Bell,
   ArrowLeft,
   LayoutGrid,
 } from "lucide-react";
@@ -62,6 +62,11 @@ export default async function AdminDashboardPage() {
       href: "/dashboard/payments",
       icon: CreditCard,
     },
+    {
+      title: "اعلانات عمومی",
+      href: "dashboard/core/public_notifications",
+      icon: Bell
+    }
   ];
 
   return (

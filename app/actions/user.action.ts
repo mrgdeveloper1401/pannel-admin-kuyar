@@ -55,28 +55,3 @@ export async function deleteUserAddressAction(
     return { error: "خطا در ارتباط با سرور" };
   }
 }
-
-export async function deleteUserNotificationAction(
-  userId: string,
-  notificationId: number,
-) {
-  const token = (await cookies()).get("access_token")?.value;
-  if (!token) return { error: "توکن یافت نشد" };
-
-  try {
-    const res = await fetch(
-      `${baseurl}/admin/auth/users/${userId}/notification/${notificationId}/`,
-      {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
-
-    if (!res.ok) return { error: "خطا در حذف اعلان" };
-
-    revalidatePath(`/dashboard/users/${userId}`);
-    return { success: true };
-  } catch (error) {
-    return { error: "خطا در ارتباط با سرور" };
-  }
-}
