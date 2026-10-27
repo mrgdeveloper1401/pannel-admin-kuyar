@@ -54,3 +54,21 @@ export type ReactionsResponse = {
   previous: string | null;
   results: ReactionType[];
 };
+
+export type PostReportType = {
+  id: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  post: number;
+  user_id: number;
+  title: string;
+  description: string;
+};
+
+export type PostReportsResponse = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: PostReportType[];
+};

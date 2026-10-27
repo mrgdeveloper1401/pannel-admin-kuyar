@@ -9,12 +9,20 @@ import {
   ThumbsUp,
   Sparkles,
   AlertTriangle,
+  Flag,
 } from "lucide-react";
 import { baseurl } from "@/app/utils/config";
-import { PostType, CommentType, ReactionType } from "@/app/types/feed.type";
+import {
+  PostType,
+  CommentType,
+  ReactionType,
+  PostReportType,
+} from "@/app/types/feed.type";
 import DeleteCommentButton from "@/app/components/feed/DeleteCommentButton";
 import AddReactionForm from "@/app/components/feed/AddReactionForm";
 import DeleteReactionButton from "@/app/components/feed/DeleteReactionButton";
+import DeletePostReportButton from "@/app/components/feed/DeletePostReportButton";
+import AddPostReportForm from "@/app/components/feed/AddPostReportForm";
 
 // تابع کمکی برای نمایش آیکون و متن ری‌اکشن
 const getReactionInfo = (type: string) => {
@@ -51,18 +59,26 @@ export default async function PostDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const resolvedParams = await params;
+  const postId = String(resolvedParams.id);
   const token = (await cookies()).get("access_token")?.value;
   const headers = { Authorization: `Bearer ${token}` };
 
   // 👈 اضافه کردن درخواست ری‌اکشن‌ها
-  const [postRes, commentsRes, reactionsRes] = await Promise.all([
-    fetch(`${baseurl}/admin/feed/post/${id}/`, { headers, cache: "no-store" }),
-    fetch(`${baseurl}/admin/feed/post/${id}/comments/`, {
+  const [postRes, commentsRes, reactionsRes, reportsRes] = await Promise.all([
+    fetch(`${baseurl}/admin/feed/post/${postId}/`, {
       headers,
       cache: "no-store",
     }),
-    fetch(`${baseurl}/admin/feed/post/${id}/reaction/`, {
+    fetch(`${baseurl}/admin/feed/post/${postId}/comments/`, {
+      headers,
+      cache: "no-store",
+    }),
+    fetch(`${baseurl}/admin/feed/post/${postId}/reaction/`, {
+      headers,
+      cache: "no-store",
+    }),
+    fetch(`${baseurl}/admin/feed/post/${postId}/post_report/`, {
       headers,
       cache: "no-store",
     }),
@@ -82,6 +98,9 @@ export default async function PostDetailPage({
     : { results: [] };
   const reactions: ReactionType[] = reactionsData.results || [];
 
+  const reportsData = reportsRes.ok ? await reportsRes.json() : { results: [] };
+  const reports: PostReportType[] = reportsData.results || [];
+  
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <Link
@@ -150,7 +169,7 @@ export default async function PostDetailPage({
             ری‌اکشن‌ها ({reactions.length})
           </h2>
           {/* دکمه افزودن ری‌اکشن جدید */}
-          <AddReactionForm postId={id} token={token!} />
+          <AddReactionForm postId={postId} token={token!} />
         </div>
 
         {reactions.length > 0 ? (
@@ -178,7 +197,10 @@ export default async function PostDetailPage({
                       </p>
                     </div>
                   </div>
-                  <DeleteReactionButton postId={id} reactionId={reaction.id} />
+                  <DeleteReactionButton
+                    postId={postId}
+                    reactionId={reaction.id}
+                  />
                 </div>
               );
             })}
@@ -216,7 +238,7 @@ export default async function PostDetailPage({
                       {new Date(comment.created_at).toLocaleString("fa-IR")}
                     </span>
                   </div>
-                  <DeleteCommentButton postId={id} commentId={comment.id} />
+                  <DeleteCommentButton postId={postId} commentId={comment.id} />
                 </div>
                 <p className="text-sm text-fg-secondary leading-7 whitespace-pre-wrap">
                   {comment.content}
@@ -229,6 +251,58 @@ export default async function PostDetailPage({
             </p>
           )}
         </div>
+      </div>
+
+      {/* 👈 ۳. بخش جدید: گزارش‌های تخلف (Post Reports) */}
+      <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2 text-brand-500">
+            <Flag className="h-5 w-5" />
+            <h2 className="text-lg font-bold text-fg-primary">
+              گزارش‌های تخلف ({reports.length})
+            </h2>
+          </div>
+          {/* 👈 دکمه افزودن گزارش */}
+          <AddPostReportForm postId={postId} />
+          
+        </div>
+
+        {reports.length > 0 ? (
+          <div className="space-y-3">
+            {reports.map((report) => (
+              <div
+                key={report.id}
+                className="rounded-xl border border-border-subtle p-4 bg-bg-primary/30 flex flex-col gap-2"
+              >
+                <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                  <div className="flex items-center gap-2 text-sm font-bold text-rose-500">
+                    <AlertTriangle className="h-4 w-4" />
+                    {report.title}
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs text-fg-muted font-mono">
+                      کاربر {report.user_id}
+                    </span>
+                    <span className="text-xs text-fg-muted" dir="ltr">
+                      {new Date(report.created_at).toLocaleString("fa-IR")}
+                    </span>
+                    <DeletePostReportButton
+                      postId={postId}
+                      reportId={report.id}
+                    />
+                  </div>
+                </div>
+                <p className="text-sm text-fg-secondary leading-7 whitespace-pre-wrap">
+                  {report.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-fg-muted text-center py-4">
+            هیچ گزارشی برای این پست ثبت نشده است.
+          </p>
+        )}
       </div>
     </div>
   );
