@@ -93,6 +93,7 @@ export default async function BuildingsPage({
                 <th className="px-6 py-4 font-medium">آدرس</th>
                 <th className="px-6 py-4 font-medium">تعداد طبقات/واحد</th>
                 <th className="px-6 py-4 font-medium">وضعیت</th>
+                <th className="px-6 py-4 font-medium">تایید ساختمان</th>
                 <th className="px-6 py-4 font-medium">عملیات</th>
               </tr>
             </thead>
@@ -102,6 +103,7 @@ export default async function BuildingsPage({
                   key={building.id}
                   className="transition hover:bg-bg-primary/50"
                 >
+                  {/* ۱. ستون نام ساختمان */}
                   <td className="px-6 py-4">
                     <div className="font-bold text-fg-primary">
                       {building.name}
@@ -110,15 +112,21 @@ export default async function BuildingsPage({
                       {building.postal_code}
                     </div>
                   </td>
+
+                  {/* ۲. ستون آدرس */}
                   <td className="px-6 py-4 text-fg-secondary max-w-xs truncate">
                     {building.address}
                   </td>
+
+                  {/* ۳. ستون تعداد طبقات/واحد */}
                   <td
                     className="px-6 py-4 text-fg-secondary font-mono"
                     dir="ltr"
                   >
                     {building.total_floors} / {building.total_units}
                   </td>
+
+                  {/* ۴. ستون وضعیت (فعال/غیرفعال) */}
                   <td className="px-6 py-4">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -130,6 +138,21 @@ export default async function BuildingsPage({
                       {building.is_active ? "فعال" : "غیرفعال"}
                     </span>
                   </td>
+
+                  {/* ۵. ستون تایید ساختمان */}
+                  <td className="px-6 py-4">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
+                        building.is_accept
+                          ? "bg-emerald-500/10 text-emerald-500"
+                          : "bg-amber-500/10 text-amber-500"
+                      }`}
+                    >
+                      {building.is_accept ? "تایید شده" : "در انتظار تایید"}
+                    </span>
+                  </td>
+
+                  {/* ۶. ستون عملیات */}
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <Link

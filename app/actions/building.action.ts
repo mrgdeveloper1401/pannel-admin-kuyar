@@ -150,3 +150,36 @@ export async function deleteReservationAction(
     return { error: "خطا در ارتباط با سرور" };
   }
 }
+
+export async function updateMembershipStatusAction(
+  buildingId: string,
+  unitId: string,
+  membershipId: number,
+  newStatus: "APPROVED" | "PENDING",
+) {
+  const token = (await cookies()).get("access_token")?.value;
+  if (!token) return { error: "توکن یافت نشد" };
+
+  try {
+    const res = await fetch(
+      `${baseurl}/admin/building/building/${buildingId}/building_unit/${unitId}/building_membership/${membershipId}/`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: newStatus }),
+      },
+    );
+
+    if (!res.ok) {
+      return { error: "خطا در تغییر وضعیت ساکن" };
+    }
+
+    revalidatePath(`/dashboard/buildings/${buildingId}/units/${unitId}`);
+    return { success: true };
+  } catch (error) {
+    return { error: "خطا در ارتباط با سرور" };
+  }
+}

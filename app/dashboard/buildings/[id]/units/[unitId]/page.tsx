@@ -11,6 +11,7 @@ import {
 } from "@/app/types/buildign.type";
 import DeleteMembershipButton from "@/app/components/dashboard/buildings/DeleteMembershipButton";
 import DeleteReservationButton from "@/app/components/dashboard/buildings/DeleteReservationButton";
+import ToggleMembershipStatus from "@/app/components/dashboard/buildings/ToggleMembershipStatus";
 
 export default async function UnitDetailPage({
   params,
@@ -144,11 +145,13 @@ export default async function UnitDetailPage({
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span
-                      className={`text-xs px-2 py-1 rounded-full ${mem.status === "APPROVED" ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"}`}
-                    >
-                      {mem.status === "APPROVED" ? "تأیید شده" : "در انتظار"}
-                    </span>
+                    {/* اعضای ساختمان */}
+                    <ToggleMembershipStatus
+                      buildingId={String(id)}
+                      unitId={String(unitId)}
+                      membershipId={mem.id}
+                      currentStatus={mem.status}
+                    />
                     <DeleteMembershipButton
                       buildingId={id}
                       unitId={unitId}

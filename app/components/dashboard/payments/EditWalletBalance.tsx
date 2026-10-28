@@ -18,7 +18,7 @@ export default function EditWalletBalance({
   const [isLoading, setIsLoading] = useState(false);
   const [balance, setBalance] = useState(currentBalance);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setIsLoading(true);
     const result = await updateWalletBalanceAction(walletId, Number(balance));
@@ -40,12 +40,12 @@ export default function EditWalletBalance({
         >
           {currentBalance.toLocaleString()} تومان
         </span>
-        <button
+        {/* <button
           onClick={() => setIsEditing(true)}
           className="flex items-center gap-1 rounded-lg border border-border-subtle px-2 py-1 text-xs text-fg-secondary hover:text-brand-500 hover:border-brand-500/30 transition"
         >
           <Edit className="h-3.5 w-3.5" /> اصلاح موجودی
-        </button>
+        </button> */}
       </div>
     );
   }

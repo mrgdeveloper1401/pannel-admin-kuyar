@@ -39,7 +39,7 @@ export default function UserCreateForm({ token }: Props) {
     }
   };
 
-  // 👈 اصلاح تایپ: React.FormEvent
+  // 👈 اصلاح تایپ: React.SubmitEvent
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setError(null);

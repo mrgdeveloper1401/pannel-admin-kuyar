@@ -101,6 +101,7 @@ export default async function UsersPage({
                 <th className="px-6 py-4 font-medium">شماره موبایل</th>
                 <th className="px-6 py-4 font-medium">نقش</th>
                 <th className="px-6 py-4 font-medium">وضعیت احراز هویت</th>
+                <th className="px-6 py-4 font-medium">وضعیت حساب</th>
                 <th className="px-6 py-4 font-medium">عملیات</th>
               </tr>
             </thead>
@@ -141,6 +142,18 @@ export default async function UsersPage({
                         <ShieldAlert className="h-4 w-4" /> تأیید نشده
                       </span>
                     )}
+                  </td>
+
+                  <td className="px-6 py-4">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
+                        user.is_active
+                          ? "bg-emerald-500/10 text-emerald-500"
+                          : "bg-rose-500/10 text-rose-500"
+                      }`}
+                    >
+                      {user.is_active ? "فعال" : "غیرفعال"}
+                    </span>
                   </td>
 
                   <td className="px-6 py-4">

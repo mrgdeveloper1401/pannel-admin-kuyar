@@ -15,6 +15,7 @@ export type BuildingType = {
   total_units: number;
   rules_text: string;
   neighborhood: number;
+  is_accept: boolean;
 };
 
 export type updateBuildignType = {
@@ -31,6 +32,7 @@ export type updateBuildignType = {
   total_units: number;
   rules_text: string;
   neighborhood: number;
+  is_accept: boolean;
 };
 
 export type BuildingsResponse = {

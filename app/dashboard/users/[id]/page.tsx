@@ -185,11 +185,11 @@ export default async function UserDetailPage({
           </div>
         </div>
 
-        {/* احراز هویت */}
+        {/* احراز هویت سامانه شاهکار */}
         <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
           <div className="mb-4 flex items-center gap-2 text-brand-500">
             <ShieldCheck className="h-5 w-5" />
-            <h2 className="text-lg font-bold">احراز هویت</h2>
+            <h2 className="text-lg font-bold">احراز هویت سامانه شاهکار</h2>
           </div>
           <div className="space-y-3">
             {verify.length > 0 ? (

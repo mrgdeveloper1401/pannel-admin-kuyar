@@ -84,6 +84,7 @@ export default async function PostsPage({
                 <th className="px-6 py-4 font-medium">محدوده</th>
                 <th className="px-6 py-4 font-medium">تاریخ</th>
                 <th className="px-6 py-4 font-medium">عملیات</th>
+                <th className="px-6 py-4 font-medium">نمایش پست</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -121,6 +122,17 @@ export default async function PostsPage({
                         جزئیات
                       </Link>
                     </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
+                        post.is_active
+                          ? "bg-emerald-500/10 text-emerald-500"
+                          : "bg-rose-500/10 text-rose-500"
+                      }`}
+                    >
+                      {post.is_active ? "فعال" : "غیرفعال"}
+                    </span>
                   </td>
                 </tr>
               ))}

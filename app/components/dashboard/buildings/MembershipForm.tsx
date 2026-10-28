@@ -74,7 +74,7 @@ export default function MembershipForm({
     return () => clearTimeout(delayDebounceFn);
   }, [userSearch, token]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!selectedUser && mode === "create")
       return setError("لطفاً کاربر را انتخاب کنید.");

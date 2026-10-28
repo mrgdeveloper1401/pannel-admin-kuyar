@@ -46,6 +46,7 @@ export default function BuildingEditForm({ token, building, states }: Props) {
     city_id: building.city_id || "",
     neighborhood: building.neighborhood || "",
     is_active: building.is_active ?? true,
+    is_accept: building.is_accept,
   });
 
   const handleChange = (
@@ -89,7 +90,7 @@ export default function BuildingEditForm({ token, building, states }: Props) {
     fetchCities();
   }, [formData.state_id, token]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setError(null);
     setIsLoading(true);
@@ -107,6 +108,7 @@ export default function BuildingEditForm({ token, building, states }: Props) {
         city_id: Number(formData.city_id),
         neighborhood: Number(formData.neighborhood),
         is_active: formData.is_active,
+        is_accept: formData.is_accept,
       };
 
       const res = await api.patch(
@@ -277,7 +279,8 @@ export default function BuildingEditForm({ token, building, states }: Props) {
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
             </div>
-            <div className="flex items-center pt-8">
+            {/* check box is_active and is_accept */}
+            <div className="flex flex-col gap-3 pt-8">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -288,6 +291,19 @@ export default function BuildingEditForm({ token, building, states }: Props) {
                 />
                 <span className="text-sm text-fg-secondary">
                   ساختمان فعال است
+                </span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="is_accept"
+                  checked={formData.is_accept}
+                  onChange={handleChange}
+                  className="h-4 w-4 rounded accent-brand-500"
+                />
+                <span className="text-sm text-fg-secondary">
+                  ساختمان مورد تایید است
                 </span>
               </label>
             </div>

@@ -189,7 +189,7 @@ export default function UserEditForm({ token, user }: Props) {
                   onChange={handleChange}
                   className="h-4 w-4 rounded accent-brand-500"
                 />
-                <span className="text-sm text-fg-secondary">تأیید شده</span>
+                <span className="text-sm text-fg-secondary">شماره تلفن تأیید شده</span>
               </label>
             </div>
           </div>

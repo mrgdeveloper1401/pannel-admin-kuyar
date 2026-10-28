@@ -91,7 +91,7 @@ export default function AddressForm({
     fetchCities(Number(formData.state_id));
   }, [formData.state_id, token]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setError(null);
 
