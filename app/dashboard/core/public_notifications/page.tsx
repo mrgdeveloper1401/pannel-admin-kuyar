@@ -64,6 +64,8 @@ export default async function PublicNotificationsPage({
             <thead className="border-b border-border-subtle bg-bg-primary/50 text-xs text-fg-secondary">
               <tr>
                 <th className="px-6 py-4 font-medium">عنوان</th>
+                <th className="px-6 py-4 font-medium">ساختمان</th>
+                <th className="px-6 py-4 font-medium">محله</th>
                 <th className="px-6 py-4 font-medium">تاریخ ثبت</th>
                 <th className="px-6 py-4 font-medium">وضعیت</th>
                 <th className="px-6 py-4 font-medium">عملیات</th>
@@ -75,6 +77,7 @@ export default async function PublicNotificationsPage({
                   key={notif.id}
                   className="transition hover:bg-bg-primary/50"
                 >
+                  {/* ۱. ستون عنوان */}
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       <Bell className="h-4 w-4 text-brand-500" />
@@ -86,9 +89,23 @@ export default async function PublicNotificationsPage({
                       {notif.description}
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-fg-secondary text-xs" dir="ltr">
+
+                  {/* ۲. ستون ساختمان */}
+                  <td className="px-6 py-4 text-xs text-fg-secondary">
+                    {notif.building_id ? `${notif.building_id}` : "-"}
+                  </td>
+
+                  {/* ۳. ستون محله */}
+                  <td className="px-6 py-4 text-xs text-fg-secondary">
+                    {notif.neighborhood_id ? `${notif.neighborhood_id}` : "-"}
+                  </td>
+
+                  {/* ۴. ستون تاریخ ثبت */}
+                  <td className="px-6 py-4 text-xs text-fg-secondary" dir="ltr">
                     {new Date(notif.created_at).toLocaleDateString("fa-IR")}
                   </td>
+
+                  {/* ۵. ستون وضعیت */}
                   <td className="px-6 py-4">
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -100,6 +117,8 @@ export default async function PublicNotificationsPage({
                       {notif.is_active ? "فعال" : "غیرفعال"}
                     </span>
                   </td>
+
+                  {/* ۶. ستون عملیات */}
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <Link

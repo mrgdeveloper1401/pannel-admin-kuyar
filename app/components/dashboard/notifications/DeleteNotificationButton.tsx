@@ -8,7 +8,7 @@ import { deleteNotificationAction } from "@/app/actions/notification.action";
 export default function DeleteNotificationButton({
   notificationId,
 }: {
-  userId: string;
+  userId?: string;
   notificationId: number;
 }) {
   const [isDeleting, setIsDeleting] = useState(false);

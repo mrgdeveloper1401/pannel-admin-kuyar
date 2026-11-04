@@ -55,3 +55,36 @@ export async function deleteUserAddressAction(
     return { error: "خطا در ارتباط با سرور" };
   }
 }
+
+export async function sendGroupNotificationAction(payload: {
+  user_ids: number[];
+  title: string;
+  content: string;
+}) {
+  const token = (await cookies()).get("access_token")?.value;
+  if (!token) return { error: "توکن یافت نشد" };
+
+  try {
+    const res = await fetch(
+      `${baseurl}/admin/core/create_user_group_notification`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      },
+    );
+
+    if (!res.ok) {
+      const errData = await res.json();
+      return { error: errData.detail || "خطا در ارسال اعلان گروهی" };
+    }
+
+    revalidatePath("/dashboard/users");
+    return { success: true };
+  } catch (error) {
+    return { error: "خطا در ارتباط با سرور" };
+  }
+}

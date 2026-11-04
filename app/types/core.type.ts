@@ -14,6 +14,8 @@ export type PublicNotificationType = {
   title: string;
   description: string;
   link: string;
+  building_id: number | null;
+  neighborhood_id: number | null;
 };
 
 export type PublicNotificationsResponse = {

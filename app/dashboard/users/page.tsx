@@ -13,6 +13,7 @@ import { cookies } from "next/headers";
 import { User } from "@/app/types/users.type";
 import { baseurl } from "@/app/utils/config";
 import DeleteUserButton from "@/app/components/dashboard/users/DeleteUserButton";
+import GroupNotificationModal from "@/app/components/dashboard/users/GroupNotificationModal";
 
 // ۱. اصلاح تابع دریافت دیتا برای جستجوی درست
 async function getUsers(search?: string, page?: string) {
@@ -45,6 +46,7 @@ export default async function UsersPage({
   const search = resolvedSearchParams.search;
 
   const data = await getUsers(search, resolvedSearchParams.page);
+  const token = (await cookies()).get("access_token")?.value;
 
   return (
     <div className="space-y-6">
@@ -58,13 +60,16 @@ export default async function UsersPage({
             لیست تمام کاربران ثبت‌نام شده در سیستم
           </p>
         </div>
-        <Link
-          href="/dashboard/users/create"
-          className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-600 shadow-lg shadow-brand-500/25"
-        >
-          <UserPlus className="h-4 w-4" />
-          افزودن کاربر
-        </Link>
+        <div className="flex items-center gap-3">
+          <GroupNotificationModal token={token!} />
+          <Link
+            href="/dashboard/users/create"
+            className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-600 shadow-lg shadow-brand-500/25"
+          >
+            <UserPlus className="h-4 w-4" />
+            افزودن کاربر
+          </Link>
+        </div>
       </div>
 
       {/* نوار جستجو و فیلتر */}
