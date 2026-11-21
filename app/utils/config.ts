@@ -29,3 +29,8 @@ export const convertToEnglishDigits = (input: string | number): string => {
       .replace(/[٠-٩]/g, (d) => arabicDigits.indexOf(d).toString())
   );
 };
+
+export const authHeaders = (token: string) => ({
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${token}`,
+});

@@ -260,6 +260,8 @@ export default function RedFlagCreateForm({ token, buildingId }: Props) {
                 onChange={handleChange}
                 required
                 dir="ltr"
+                min={1}
+                max={4}
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
             </div>

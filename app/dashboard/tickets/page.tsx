@@ -1,18 +1,13 @@
 // app/dashboard/tickets/page.tsx
 import Link from "next/link";
-import {
-  Search,
-  MessageSquare,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+import { Search, Clock, CheckCircle2, AlertCircle } from "lucide-react";
 import { cookies } from "next/headers";
 import { baseurl } from "@/app/utils/config";
 import {
   SupportTicketType,
   SupportTicketsResponse,
 } from "@/app/types/ticket.type";
+import TicketActions from "@/app/components/dashboard/buildings/TicketActions";
 
 // تابع کمکی برای رنگ وضعیت‌ها
 const getStatusColor = (status: string) => {
@@ -73,6 +68,7 @@ export default async function TicketsPage({
 }: {
   searchParams: Promise<{ search?: string; status?: string; page?: string }>;
 }) {
+  const token = (await cookies()).get("access_token")?.value;
   const resolvedParams = await searchParams;
   const search = resolvedParams.search;
   const status = resolvedParams.status;
@@ -180,13 +176,14 @@ export default async function TicketsPage({
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <Link
+                      {/* <Link
                         href={`/dashboard/tickets/${ticket.id}`}
                         className="flex items-center gap-1 rounded-lg border border-border-subtle px-3 py-1.5 text-xs text-fg-secondary transition hover:border-brand-500/30 hover:bg-brand-500/5 hover:text-brand-500"
                       >
                         <MessageSquare className="h-3.5 w-3.5" />
                         مشاهده و پاسخ
-                      </Link>
+                      </Link> */}
+                      <TicketActions ticket={ticket} token={token!} />
                     </div>
                   </td>
                 </tr>
