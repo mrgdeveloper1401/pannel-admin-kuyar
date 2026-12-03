@@ -11,7 +11,7 @@ export default async function CreateMembershipPage({
   const { id, unitId } = await params;
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   return (
     <MembershipForm

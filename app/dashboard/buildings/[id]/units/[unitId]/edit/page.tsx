@@ -10,7 +10,7 @@ export default async function EditUnitPage({
 }) {
   const { id, unitId } = await params;
   const token = (await cookies()).get("access_token")?.value;
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   const res = await fetch(
     `${baseurl}/admin/building/building/${id}/building_unit/${unitId}/`,

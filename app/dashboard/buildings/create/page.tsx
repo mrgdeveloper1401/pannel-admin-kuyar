@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 export default async function CreateBuildingPage() {
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   return <BuildingCreateForm token={token} />;
 }

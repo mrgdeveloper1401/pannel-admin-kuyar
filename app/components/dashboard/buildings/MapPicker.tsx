@@ -1,10 +1,9 @@
-// app/components/dashboard/buildings/MapPicker.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import maplibregl from "@neshan-maps-platform/maplibre-sdk";
 import { mapApiKey } from "@/app/utils/config";
-import { LocateFixed, Loader2 } from "lucide-react"; // 👈 اضافه کردن آیکون
+import { LocateFixed, Loader2 } from "lucide-react";
 
 interface Props {
   initialLat?: string;
@@ -18,13 +17,20 @@ export default function MapPicker({
   onLocationSelect,
 }: Props) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<maplibregl.Map | null>(null); // 👈 نگه داشتن رفرنس نقشه
+  const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const [coords, setCoords] = useState(
     initialLat && initialLng ? { lat: initialLat, lng: initialLng } : null,
   );
-  const [isLocating, setIsLocating] = useState(false); // 👈 استیت لودینگ برای دکمه موقعیت
+  const [isLocating, setIsLocating] = useState(false);
 
+  // 👈 callback را در ref نگه می‌داریم تا effect به آن وابسته نباشد
+  const onLocationSelectRef = useRef(onLocationSelect);
+  useEffect(() => {
+    onLocationSelectRef.current = onLocationSelect;
+  }, [onLocationSelect]);
+
+  // 👈 فقط یک‌بار در mount اجرا می‌شود
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
@@ -37,13 +43,12 @@ export default function MapPicker({
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
       style: "https://static.neshan.org/sdk/maplibre/styles/light.json",
-      center: center,
+      center,
       zoom: 14,
       apiKey: mapApiKey || "",
     });
 
-    mapRef.current = map; // 👈 ذخیره رفرنس
-
+    mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl());
 
     if (initialLat && initialLng) {
@@ -60,19 +65,25 @@ export default function MapPicker({
       if (markerRef.current) {
         markerRef.current.setLngLat([lng, lat]);
       } else {
-        markerRef.current = new maplibregl.Marker().setLngLat([lng, lat]).addTo(map);
+        markerRef.current = new maplibregl.Marker()
+          .setLngLat([lng, lat])
+          .addTo(map);
       }
 
       setCoords({ lat: latStr, lng: lngStr });
-      onLocationSelect(latStr, lngStr);
+      // 👈 از ref استفاده می‌کنیم، نه مستقیم از prop
+      onLocationSelectRef.current(latStr, lngStr);
     });
 
     return () => {
       map.remove();
+      mapRef.current = null;
+      markerRef.current = null;
     };
-  }, [initialLat, initialLng, onLocationSelect]);
+    // 👈 وابستگی‌ها خالی: فقط یک‌بار mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // 👈 تابع دریافت موقعیت فعلی
   const handleLocateMe = () => {
     if (!navigator.geolocation) {
       alert("مرورگر شما از قابلیت موقعیت‌یابی پشتیبانی نمی‌کند.");
@@ -87,7 +98,6 @@ export default function MapPicker({
         const latStr = latitude.toFixed(6);
         const lngStr = longitude.toFixed(6);
 
-        // ۱. جابه‌جایی مارکر
         if (markerRef.current) {
           markerRef.current.setLngLat([longitude, latitude]);
         } else if (mapRef.current) {
@@ -96,7 +106,6 @@ export default function MapPicker({
             .addTo(mapRef.current);
         }
 
-        // ۲. پرواز نقشه به موقعیت کاربر (انیمیشن زیبا)
         if (mapRef.current) {
           mapRef.current.flyTo({
             center: [longitude, latitude],
@@ -105,9 +114,8 @@ export default function MapPicker({
           });
         }
 
-        // ۳. آپدیت مختصات
         setCoords({ lat: latStr, lng: lngStr });
-        onLocationSelect(latStr, lngStr);
+        onLocationSelectRef.current(latStr, lngStr);
         setIsLocating(false);
       },
       (error) => {
@@ -115,22 +123,20 @@ export default function MapPicker({
         console.error(error);
         alert("خطا در دریافت موقعیت مکانی. لطفاً دسترسی مرورگر را بررسی کنید.");
       },
-      { enableHighAccuracy: true } // دقت بالا (استفاده از GPS)
+      { enableHighAccuracy: true }
     );
   };
 
   return (
     <div className="relative h-64 w-full overflow-hidden rounded-xl border border-border-subtle">
       <div ref={mapContainerRef} className="h-full w-full" />
-      
-      {/* نمایش مختصات */}
+
       <div className="absolute top-3 right-3 z-10 rounded-lg bg-white/90 px-3 py-1.5 text-xs font-bold text-gray-800 shadow backdrop-blur-sm">
         {coords
           ? `عرض: ${coords.lat} - طول: ${coords.lng}`
           : "برای انتخاب موقعیت روی نقشه کلیک کنید"}
       </div>
 
-      {/* 👈 دکمه موقعیت فعلی من */}
       <button
         type="button"
         onClick={handleLocateMe}

@@ -12,7 +12,7 @@ export default async function EditAddressPage({
   const { id, addressId } = await params;
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   // دریافت اطلاعات فعلی آدرس
   let address = null;

@@ -5,7 +5,7 @@ import UnitForm from "@/app/components/dashboard/buildings/UnitForm";
 export default async function CreateUnitPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const token = (await cookies()).get("access_token")?.value;
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   return <UnitForm token={token} buildingId={id} mode="create" />;
 }

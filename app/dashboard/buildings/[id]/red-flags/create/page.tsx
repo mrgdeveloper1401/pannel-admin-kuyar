@@ -11,7 +11,7 @@ export default async function CreateRedFlagPage({
   const { id } = await params;
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   return <RedFlagCreateForm token={token} buildingId={id} />;
 }

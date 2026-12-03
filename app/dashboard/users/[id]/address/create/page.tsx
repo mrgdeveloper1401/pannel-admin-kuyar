@@ -12,7 +12,7 @@ export default async function CreateAddressPage({
   const { id } = await params;
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   // 👈 دریافت لیست استان‌ها از سرور
   let states = [];

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { api, baseurl } from "@/app/utils/config";
 import MapPicker from "./MapPicker";
+import { toast } from "sonner";
 
 interface Props {
   token: string;
@@ -58,7 +59,7 @@ export default function BuildingCreateForm({ token }: Props) {
     latitude: "",
     longitude: "",
     city_id: "",
-    neighborhood: "",
+    neighborhood: null,
     is_active: true,
   });
 
@@ -166,12 +167,12 @@ export default function BuildingCreateForm({ token }: Props) {
         latitude: formData.latitude,
         longitude: formData.longitude,
         city_id: Number(selectedCity.id),
-        neighborhood: Number(formData.neighborhood),
+        // neighborhood: Number(formData.neighborhood),
         is_active: formData.is_active,
         creator_user_id: selectedUser.id,
       };
       console.log(payload);
-      
+
       const res = await api.post("/admin/building/building/", payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -179,6 +180,7 @@ export default function BuildingCreateForm({ token }: Props) {
       if (res.status === 201) {
         router.push("/dashboard/buildings");
         router.refresh();
+        toast.success("ساختمان با موفقیت ایجاد شد");
       }
     } catch (err: any) {
       const msg = err.response?.data
@@ -313,8 +315,20 @@ export default function BuildingCreateForm({ token }: Props) {
                 onChange={handleChange}
                 required
                 dir="ltr"
+                maxLength={10}
+                title="کد پستی"
+                placeholder="کد پستی 10 رقمی"
+                type="text"
+                inputMode="numeric"
+                pattern="\d{10}"
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
+              {formData.postal_code.length > 0 &&
+                formData.postal_code.length < 10 && (
+                  <p className="mt-1 text-xs text-rose-500">
+                    کد پستی باید ۱۰ رقم باشد ({formData.postal_code.length}/10)
+                  </p>
+                )}
             </div>
           </div>
 
@@ -343,6 +357,7 @@ export default function BuildingCreateForm({ token }: Props) {
                 onChange={handleChange}
                 required
                 dir="ltr"
+                min={1}
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
             </div>
@@ -357,6 +372,7 @@ export default function BuildingCreateForm({ token }: Props) {
                 onChange={handleChange}
                 required
                 dir="ltr"
+                min={1}
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
             </div>
@@ -441,7 +457,7 @@ export default function BuildingCreateForm({ token }: Props) {
             </div>
 
             {/* شناسه محله (همان قبلی) */}
-            <div>
+            {/* <div>
               <label className="mb-2 block text-sm font-medium text-fg-primary">
                 شناسه محله
               </label>
@@ -454,7 +470,7 @@ export default function BuildingCreateForm({ token }: Props) {
                 dir="ltr"
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
-            </div>
+            </div> */}
           </div>
 
           <div>

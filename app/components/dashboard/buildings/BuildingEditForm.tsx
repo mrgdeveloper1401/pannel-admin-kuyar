@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, Building2, Loader2, CheckCircle2 } from "lucide-react";
 import { api, baseurl } from "@/app/utils/config";
 import { updateBuildignType } from "@/app/types/buildign.type";
+import { toast } from "sonner";
 
 interface StateType {
   id: number;
@@ -55,6 +56,7 @@ export default function BuildingEditForm({ token, building, states }: Props) {
     >,
   ) => {
     const { name, value, type } = e.target;
+
     if (type === "checkbox") {
       const target = e.target as HTMLInputElement;
       setFormData((prev) => ({ ...prev, [name]: target.checked }));
@@ -106,7 +108,7 @@ export default function BuildingEditForm({ token, building, states }: Props) {
         latitude: formData.latitude,
         longitude: formData.longitude,
         city_id: Number(formData.city_id),
-        neighborhood: Number(formData.neighborhood),
+        // neighborhood: Number(formData.neighborhood),
         is_active: formData.is_active,
         is_accept: formData.is_accept,
       };
@@ -122,6 +124,7 @@ export default function BuildingEditForm({ token, building, states }: Props) {
       if (res.status === 200) {
         router.push("/dashboard/buildings");
         router.refresh();
+        toast.success("ساختمان با موفقیت ویرایش شد");
       }
     } catch (err: any) {
       const msg = err.response?.data
@@ -187,10 +190,20 @@ export default function BuildingEditForm({ token, building, states }: Props) {
                 name="postal_code"
                 value={formData.postal_code}
                 onChange={handleChange}
+                type="text"
+                inputMode="numeric"
+                pattern="\d{10}"
+                maxLength={10}
                 required
                 dir="ltr"
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
+              {formData.postal_code.length > 0 &&
+                formData.postal_code.length < 10 && (
+                  <p className="mt-1 text-xs text-rose-500">
+                    کد پستی باید ۱۰ رقم باشد ({formData.postal_code.length}/10)
+                  </p>
+                )}
             </div>
           </div>
 
@@ -266,7 +279,7 @@ export default function BuildingEditForm({ token, building, states }: Props) {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
+            {/* <div>
               <label className="mb-2 block text-sm font-medium text-fg-primary">
                 شناسه محله
               </label>
@@ -278,7 +291,7 @@ export default function BuildingEditForm({ token, building, states }: Props) {
                 dir="ltr"
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
-            </div>
+            </div> */}
             {/* check box is_active and is_accept */}
             <div className="flex flex-col gap-3 pt-8">
               <label className="flex items-center gap-2 cursor-pointer">

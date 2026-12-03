@@ -12,7 +12,7 @@ export default async function EditNotificationPage({
   const { id, notificationId } = await params;
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   let notification = null;
   try {

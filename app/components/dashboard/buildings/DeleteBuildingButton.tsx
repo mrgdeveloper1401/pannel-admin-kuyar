@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { deleteBuildingAction } from "@/app/actions/building.action";
+import { toast } from "sonner";
 
 export default function DeleteBuildingButton({
   buildingId,
@@ -20,6 +21,8 @@ export default function DeleteBuildingButton({
       alert(result.error);
       setIsDeleting(false);
     }
+
+    toast.success("حذف ساختمان با موفقیت انجام شد");
   };
 
   return (

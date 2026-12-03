@@ -12,7 +12,7 @@ export default async function EditBuildingPage({
   const { id } = await params;
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   const headers = { Authorization: `Bearer ${token}` };
 

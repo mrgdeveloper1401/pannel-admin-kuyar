@@ -7,7 +7,7 @@ export default async function CreateNotificationPage({ params }: { params: Promi
   const { id } = await params;
   const token = (await cookies()).get("access_token")?.value;
 
-  if (!token) redirect("/dashboard/login");
+  if (!token) redirect("/login");
 
   return <NotificationForm token={token} userId={id} mode="create" />;
 }
