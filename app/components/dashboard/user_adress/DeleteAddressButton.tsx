@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { deleteUserAddressAction } from "@/app/actions/user.action";
+import { toast } from "sonner";
 
 export default function DeleteAddressButton({ userId, addressId }: { userId: string, addressId: number }) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -16,6 +17,8 @@ export default function DeleteAddressButton({ userId, addressId }: { userId: str
       alert(result.error);
       setIsDeleting(false);
     }
+
+    toast.success('ادرس با موفقیت حذف شد')
   };
 
   return (

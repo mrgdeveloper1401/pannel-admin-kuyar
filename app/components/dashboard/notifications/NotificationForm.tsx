@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, Bell, Loader2, CheckCircle2 } from "lucide-react";
 import { api } from "@/app/utils/config";
 import { UserNotificationType } from "@/app/types/users.type";
+import { toast } from "sonner";
 
 interface Props {
   token: string;
@@ -15,7 +16,12 @@ interface Props {
   initialData?: UserNotificationType;
 }
 
-export default function NotificationForm({ token, userId, mode, initialData }: Props) {
+export default function NotificationForm({
+  token,
+  userId,
+  mode,
+  initialData,
+}: Props) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +33,9 @@ export default function NotificationForm({ token, userId, mode, initialData }: P
     is_read: initialData?.is_read || false,
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value, type } = e.target;
     if (type === "checkbox") {
       const target = e.target as HTMLInputElement;
@@ -50,21 +58,33 @@ export default function NotificationForm({ token, userId, mode, initialData }: P
         is_read: formData.is_read,
       };
 
-      const url = mode === "create" 
-        ? `/admin/auth/users/${userId}/notification/`
-        : `/admin/auth/users/${userId}/notification/${initialData?.id}/`;
+      const url =
+        mode === "create"
+          ? `/admin/auth/users/${userId}/notification/`
+          : `/admin/auth/users/${userId}/notification/${initialData?.id}/`;
 
-      const res = mode === "create" 
-        ? await api.post(url, payload, { headers: { Authorization: `Bearer ${token}` } })
-        : await api.patch(url, payload, { headers: { Authorization: `Bearer ${token}` } });
+      const res =
+        mode === "create"
+          ? await api.post(url, payload, {
+              headers: { Authorization: `Bearer ${token}` },
+            })
+          : await api.patch(url, payload, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
 
       if (res.status === 200 || res.status === 201) {
         router.push(`/dashboard/users/${userId}`);
         router.refresh();
       }
+      if (res.status === 200) {
+        toast.success("اعلان با موفقیت ویرایش شد");
+      }
+      if (res.status === 201) {
+        toast.success("اعلان با موفقیت ایجاد شد");
+      }
     } catch (err: any) {
-      const msg = err.response?.data 
-        ? Object.values(err.response.data).flat().join(", ") 
+      const msg = err.response?.data
+        ? Object.values(err.response.data).flat().join(", ")
         : err.message;
       setError(msg || "خطایی رخ داد.");
     } finally {
@@ -75,7 +95,10 @@ export default function NotificationForm({ token, userId, mode, initialData }: P
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div>
-        <Link href={`/dashboard/users/${userId}`} className="inline-flex items-center gap-2 text-sm text-fg-secondary hover:text-brand-500">
+        <Link
+          href={`/dashboard/users/${userId}`}
+          className="inline-flex items-center gap-2 text-sm text-fg-secondary hover:text-brand-500"
+        >
           <ArrowRight className="h-4 w-4" /> بازگشت به پروفایل
         </Link>
       </div>
@@ -92,29 +115,52 @@ export default function NotificationForm({ token, userId, mode, initialData }: P
           </div>
         </div>
 
-        {error && <div className="mb-6 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-sm text-rose-500">{error}</div>}
+        {error && (
+          <div className="mb-6 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-sm text-rose-500">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="mb-2 block text-sm font-medium text-fg-primary">عنوان اعلان</label>
-            <input name="title" value={formData.title} onChange={handleChange} required className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-fg-primary">متن اعلان</label>
-            <textarea 
-              name="content" 
-              value={formData.content} 
-              onChange={handleChange} 
-              required 
-              rows={4}
-              className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" 
+            <label className="mb-2 block text-sm font-medium text-fg-primary">
+              عنوان اعلان
+            </label>
+            <input
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              required
+              className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-fg-primary">لینک (اختیاری)</label>
-            <input name="url_link" value={formData.url_link} onChange={handleChange} dir="ltr" placeholder="https://..." className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
+            <label className="mb-2 block text-sm font-medium text-fg-primary">
+              متن اعلان
+            </label>
+            <textarea
+              name="content"
+              value={formData.content}
+              onChange={handleChange}
+              required
+              rows={4}
+              className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-fg-primary">
+              لینک (اختیاری)
+            </label>
+            <input
+              name="url_link"
+              value={formData.url_link}
+              onChange={handleChange}
+              dir="ltr"
+              placeholder="https://..."
+              className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+            />
           </div>
 
           <div className="flex items-center gap-6 pt-2">
@@ -126,13 +172,28 @@ export default function NotificationForm({ token, userId, mode, initialData }: P
                 onChange={handleChange}
                 className="h-4 w-4 rounded accent-brand-500"
               />
-              <span className="text-sm text-fg-secondary">خوانده شده (is_read)</span>
+              <span className="text-sm text-fg-secondary">
+                خوانده شده (is_read)
+              </span>
             </label>
           </div>
 
           <div className="flex justify-end pt-4 border-t border-border-subtle">
-            <button type="submit" disabled={isLoading} className="flex items-center gap-2 rounded-xl bg-brand-500 px-8 py-3 font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-70">
-              {isLoading ? <><Loader2 className="h-5 w-5 animate-spin" /> در حال ذخیره...</> : <><CheckCircle2 className="h-5 w-5" /> {mode === "create" ? "ایجاد اعلان" : "ذخیره تغییرات"}</>}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="flex items-center gap-2 rounded-xl bg-brand-500 px-8 py-3 font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-70"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" /> در حال ذخیره...
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="h-5 w-5" />{" "}
+                  {mode === "create" ? "ایجاد اعلان" : "ذخیره تغییرات"}
+                </>
+              )}
             </button>
           </div>
         </form>

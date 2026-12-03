@@ -30,5 +30,5 @@ export default async function EditAddressPage({
     return <div className="text-center text-rose-500 mt-10">آدرس یافت نشد.</div>;
   }
 
-  return <AddressForm token={token} userId={id} mode="edit" initialData={address} />;
+  return <AddressForm token={token} userId={id} mode="edit" initialData={address} states={[]} />;
 }

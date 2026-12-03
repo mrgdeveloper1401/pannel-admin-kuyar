@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { deleteNotificationAction } from "@/app/actions/notification.action";
+import { toast } from "sonner";
 
 export default function DeleteNotificationButton({
   notificationId,
@@ -21,6 +22,8 @@ export default function DeleteNotificationButton({
       alert(result.error);
       setIsDeleting(false);
     }
+
+    toast.success("اعلان با موفقیت حذف شد");
   };
 
   return (

@@ -21,7 +21,7 @@ async function getUsers(search?: string, page?: string) {
   const url = new URL(`${baseurl}/admin/auth/users/`);
 
   if (search) {
-    url.searchParams.append("phone", search);
+    url.searchParams.append("search", search);
   }
 
   if (page) url.searchParams.append("page", page);
@@ -80,7 +80,7 @@ export default async function UsersPage({
             <input
               name="search"
               defaultValue={search}
-              placeholder="جستجو بر اساس شماره موبایل..."
+              placeholder="جستجو بر اساس شماره موبایل یا نام و نام خوانوادگی..."
               className="w-full rounded-xl border border-border-base bg-bg-secondary py-3 pr-10 pl-4 text-sm text-fg-primary placeholder:text-fg-muted outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
             />
           </div>
@@ -107,6 +107,7 @@ export default async function UsersPage({
                 <th className="px-6 py-4 font-medium">نقش</th>
                 <th className="px-6 py-4 font-medium">وضعیت احراز هویت</th>
                 <th className="px-6 py-4 font-medium">وضعیت حساب</th>
+                <th className="px-6 py-4 font-medium">کاربر ادمین</th>
                 <th className="px-6 py-4 font-medium">عملیات</th>
               </tr>
             </thead>
@@ -159,6 +160,14 @@ export default async function UsersPage({
                     >
                       {user.is_active ? "فعال" : "غیرفعال"}
                     </span>
+                  </td>
+
+                  <td className="px-6 py-4">
+                    {user.is_staff ? (
+                      <span className="flex items-center gap-1">ادمین</span>
+                    ) : (
+                      <span className="flex items-center gap-1">عادی</span>
+                    )}
                   </td>
 
                   <td className="px-6 py-4">

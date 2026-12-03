@@ -28,7 +28,7 @@ export default function Home() {
         {/* دکمه‌ها */}
         <div className="mt-10 flex flex-col gap-3">
           <Link
-            href="/dashboard/login"
+            href="/login"
             className="group flex w-full items-center justify-center gap-2 rounded-xl bg-brand-500 py-3.5 font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 active:scale-[0.98]"
           >
             <Lock className="h-4 w-4" />

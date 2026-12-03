@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
 
         // ساخت پاسخ برای ادامه مسیر
         const response = NextResponse.next();
-        
+
         // ست کردن کوکی جدید در پاسخ
         response.cookies.set("access_token", newAccess, {
           httpOnly: true,
@@ -62,5 +62,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login"],
+  matcher: ["/dashboard/:path*"],
 };

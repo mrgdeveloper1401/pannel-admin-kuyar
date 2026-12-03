@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, Edit, Loader2, CheckCircle2 } from "lucide-react";
 import { api } from "@/app/utils/config";
 import { User } from "@/app/types/users.type"; // اگر تایپ User را ندارید، از any استفاده کنید
+import { toast } from "sonner";
 
 interface Props {
   token: string;
@@ -30,7 +31,9 @@ export default function UserEditForm({ token, user }: Props) {
     is_staff: user.is_staff ?? false,
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
     const { name, value, type } = e.target;
     if (type === "checkbox") {
       const target = e.target as HTMLInputElement;
@@ -66,12 +69,13 @@ export default function UserEditForm({ token, user }: Props) {
       });
 
       if (res.status === 200) {
+        toast.success("اپدیت کاربر با موفقیت انجام شد");
         router.push("/dashboard/users");
         router.refresh();
       }
     } catch (err: any) {
-      const msg = err.response?.data 
-        ? Object.values(err.response.data).flat().join(", ") 
+      const msg = err.response?.data
+        ? Object.values(err.response.data).flat().join(", ")
         : err.message;
       setError(msg || "خطایی رخ داد.");
     } finally {
@@ -98,7 +102,9 @@ export default function UserEditForm({ token, user }: Props) {
           </div>
           <div>
             <h1 className="text-xl font-black text-fg-primary">ویرایش کاربر</h1>
-            <p className="text-sm text-fg-secondary">اطلاعات کاربر {user.phone} را ویرایش کنید</p>
+            <p className="text-sm text-fg-secondary">
+              اطلاعات کاربر {user.phone} را ویرایش کنید
+            </p>
           </div>
         </div>
 
@@ -111,7 +117,9 @@ export default function UserEditForm({ token, user }: Props) {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-medium text-fg-primary">نام</label>
+              <label className="mb-2 block text-sm font-medium text-fg-primary">
+                نام
+              </label>
               <input
                 name="first_name"
                 value={formData.first_name}
@@ -120,7 +128,9 @@ export default function UserEditForm({ token, user }: Props) {
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-fg-primary">نام خانوادگی</label>
+              <label className="mb-2 block text-sm font-medium text-fg-primary">
+                نام خانوادگی
+              </label>
               <input
                 name="last_name"
                 value={formData.last_name}
@@ -132,7 +142,9 @@ export default function UserEditForm({ token, user }: Props) {
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-medium text-fg-primary">شماره موبایل</label>
+              <label className="mb-2 block text-sm font-medium text-fg-primary">
+                شماره موبایل
+              </label>
               <input
                 name="phone"
                 value={formData.phone}
@@ -143,7 +155,9 @@ export default function UserEditForm({ token, user }: Props) {
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-fg-primary">ایمیل</label>
+              <label className="mb-2 block text-sm font-medium text-fg-primary">
+                ایمیل
+              </label>
               <input
                 name="email"
                 type="email"
@@ -157,7 +171,9 @@ export default function UserEditForm({ token, user }: Props) {
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-medium text-fg-primary">نقش</label>
+              <label className="mb-2 block text-sm font-medium text-fg-primary">
+                نقش
+              </label>
               <select
                 name="role"
                 value={formData.role}
@@ -168,7 +184,7 @@ export default function UserEditForm({ token, user }: Props) {
                 <option value="manager">مدیر ساختمان</option>
               </select>
             </div>
-            
+
             <div className="flex items-center gap-6 pt-8">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -180,7 +196,7 @@ export default function UserEditForm({ token, user }: Props) {
                 />
                 <span className="text-sm text-fg-secondary">فعال</span>
               </label>
-              
+
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -189,7 +205,20 @@ export default function UserEditForm({ token, user }: Props) {
                   onChange={handleChange}
                   className="h-4 w-4 rounded accent-brand-500"
                 />
-                <span className="text-sm text-fg-secondary">شماره تلفن تأیید شده</span>
+                <span className="text-sm text-fg-secondary">
+                  شماره تلفن تأیید شده
+                </span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="is_staff"
+                  checked={formData.is_staff}
+                  onChange={handleChange}
+                  className="h-4 w-4 rounded accent-brand-500"
+                />
+                <span className="text-sm text-fg-secondary">کاربر ادمین</span>
               </label>
             </div>
           </div>
@@ -201,9 +230,13 @@ export default function UserEditForm({ token, user }: Props) {
               className="flex items-center gap-2 rounded-xl bg-brand-500 px-8 py-3 font-bold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-70"
             >
               {isLoading ? (
-                <><Loader2 className="h-5 w-5 animate-spin" /> در حال ذخیره...</>
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" /> در حال ذخیره...
+                </>
               ) : (
-                <><CheckCircle2 className="h-5 w-5" /> ذخیره تغییرات</>
+                <>
+                  <CheckCircle2 className="h-5 w-5" /> ذخیره تغییرات
+                </>
               )}
             </button>
           </div>

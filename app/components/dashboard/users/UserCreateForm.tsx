@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, UserPlus, Loader2, CheckCircle2 } from "lucide-react";
 import { api } from "@/app/utils/config";
+import { toast } from "sonner";
 
 interface Props {
   token: string;
@@ -23,7 +24,7 @@ export default function UserCreateForm({ token }: Props) {
     email: "",
     role: "Resident",
     is_active: true,
-    is_verified: true,
+    is_verified: false,
     is_staff: false,
   });
 
@@ -73,14 +74,39 @@ export default function UserCreateForm({ token }: Props) {
         );
       }
 
-      router.push("/dashboard/users");
-      router.refresh();
+      toast.success("کاربر با موفقت ساخته شد");
+
+      setTimeout(() => {
+        router.push("/dashboard/users");
+        router.refresh();
+      }, 2000);
     } catch (err: any) {
-      // استخراج پیام خطا از بک‌اند
-      const msg = err.response?.data
-        ? Object.values(err.response.data).flat().join(", ")
-        : err.message;
-      setError(msg || "خطایی رخ داد.");
+      let msg = "خطایی رخ داد.";
+
+      // بررسی اینکه آیا خطای بک‌اند به همراه دیتا برگشته یا نه
+      if (err.response?.data) {
+        const data = err.response.data;
+
+        // حالت اول: اگر detail یک آبجکت باشد (مثل خطای تکراری بودن فیلدها)
+        if (data.detail && typeof data.detail === "object") {
+          // همه پیام‌های داخل آرایه‌ها رو جمع میکنیم
+          const messages = Object.values(data.detail).flat().join(" | "); // با علامت | از هم جدا میشن
+
+          msg = messages;
+        }
+        // حالت دوم: اگر detail یک رشته ساده باشد
+        else if (data.detail && typeof data.detail === "string") {
+          msg = data.detail;
+        }
+        // حالت سوم: اگر خطا مستقیماً روی فیلدها بود (بدون detail)
+        else {
+          msg = Object.values(data).flat().join(" | ");
+        }
+      } else if (err.message) {
+        msg = err.message;
+      }
+
+      setError(msg);
     } finally {
       setIsLoading(false);
     }
@@ -211,6 +237,17 @@ export default function UserCreateForm({ token }: Props) {
                   className="h-4 w-4 rounded accent-brand-500"
                 />
                 <span className="text-sm text-fg-secondary">تأیید شده</span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="is_staff"
+                  checked={formData.is_staff}
+                  onChange={handleChange}
+                  className="h-4 w-4 rounded accent-brand-500"
+                />
+                <span className="text-sm text-fg-secondary">کاربر ادمین</span>
               </label>
             </div>
           </div>

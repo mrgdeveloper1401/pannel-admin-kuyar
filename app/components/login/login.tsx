@@ -12,6 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
@@ -47,9 +48,15 @@ export default function LoginPage() {
         throw new Error(data.detail || data.message || "خطا در ورود");
       }
 
-      // چون کوکی HttpOnly ست شده، نیازی به localStorage نیست
-      router.push("/dashboard");
-      router.refresh();
+      // show message after success
+      toast.success("به کوی یار خوش آمدید! 👋", {
+        description: "با موفقیت وارد حساب کاربری شدید.",
+      });
+
+      setTimeout(() => {
+        router.push("/dashboard");
+        router.refresh();
+      }, 1500);
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error

@@ -10,6 +10,7 @@ import {
   Phone,
   AlertCircle,
   Plus,
+  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -102,32 +103,81 @@ export default async function UserDetailPage({
       </div>
 
       {/* کارت پروفایل کاربر */}
-      <div className="flex flex-col gap-6 rounded-2xl border border-border-subtle bg-bg-secondary p-6 sm:flex-row sm:items-center">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-brand-500/10 text-brand-500">
-          <User className="h-10 w-10" />
-        </div>
-        <div className="space-y-1">
-          <h1 className="text-2xl font-black text-fg-primary">
-            {user.first_name || user.last_name
-              ? `${user.first_name || ""} ${user.last_name || ""}`.trim()
-              : "بدون نام"}
-          </h1>
-          <div
-            className="flex items-center gap-2 text-sm text-fg-secondary"
-            dir="ltr"
-          >
-            <Phone className="h-4 w-4" />
-            <span className="font-mono">{user.phone}</span>
+      <div className="flex flex-col gap-6 rounded-2xl border border-border-subtle bg-bg-secondary p-6 sm:flex-row sm:items-center sm:justify-between">
+        {/* بخش راست: آواتار + نام + تماس */}
+        <div className="flex items-center gap-6">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-brand-500/10 text-brand-500">
+            <User className="h-10 w-10" />
           </div>
-          {user.email && (
+          <div className="space-y-1">
+            <h1 className="text-2xl font-black text-fg-primary">
+              {user.first_name || user.last_name
+                ? `${user.first_name || ""} ${user.last_name || ""}`.trim()
+                : "بدون نام"}
+            </h1>
             <div
-              className="flex items-center gap-2 text-sm text-fg-muted"
+              className="flex items-center gap-2 text-sm text-fg-secondary"
               dir="ltr"
             >
-              <Mail className="h-4 w-4" />
-              <span>{user.email}</span>
+              <Phone className="h-4 w-4" />
+              <span className="font-mono">{user.phone}</span>
             </div>
-          )}
+            {user.email && (
+              <div
+                className="flex items-center gap-2 text-sm text-fg-muted"
+                dir="ltr"
+              >
+                <Mail className="h-4 w-4" />
+                <span>{user.email}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* بخش چپ: وضعیت‌ها */}
+        <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+          {/* نقش */}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-500/10 px-3 py-1 text-xs font-bold text-brand-500">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            {user.role === "manager" ? "مدیر ساختمان" : "ساکن/کاربر"}
+          </span>
+
+          {/* تأیید شده / نشده */}
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+              user.is_verified
+                ? "bg-emerald-500/10 text-emerald-500"
+                : "bg-amber-500/10 text-amber-500"
+            }`}
+          >
+            {user.is_verified ? (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                تأیید شده
+              </>
+            ) : (
+              <>
+                <AlertCircle className="h-3.5 w-3.5" />
+                تأیید نشده
+              </>
+            )}
+          </span>
+
+          {/* فعال / غیرفعال */}
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+              user.is_active
+                ? "bg-emerald-500/10 text-emerald-500"
+                : "bg-rose-500/10 text-rose-500"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                user.is_active ? "bg-emerald-500" : "bg-rose-500"
+              }`}
+            />
+            {user.is_active ? "فعال" : "غیرفعال"}
+          </span>
         </div>
       </div>
 
@@ -240,7 +290,7 @@ export default async function UserDetailPage({
               افزودن
             </Link>
           </div>
-          
+
           <div className="space-y-3">
             {notifications.length > 0 ? (
               notifications.map((n: UserNotificationType) => (
@@ -259,7 +309,7 @@ export default async function UserDetailPage({
                   <p className="mt-1 text-xs text-fg-secondary line-clamp-2">
                     {n.content}
                   </p>
-                  
+
                   {/* دکمه‌های عملیات اعلان */}
                   <div className="mt-3 flex items-center gap-2 border-t border-border-subtle pt-3">
                     <Link
@@ -269,7 +319,10 @@ export default async function UserDetailPage({
                       ویرایش
                     </Link>
                     <span className="text-fg-muted">|</span>
-                    <DeleteNotificationButton userId={id} notificationId={n.id} />
+                    <DeleteNotificationButton
+                      userId={id}
+                      notificationId={n.id}
+                    />
                   </div>
                 </div>
               ))

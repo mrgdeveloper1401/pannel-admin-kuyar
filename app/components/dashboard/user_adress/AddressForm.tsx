@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin, Loader2, CheckCircle2 } from "lucide-react";
 import { api, baseurl } from "@/app/utils/config";
 import { UserAddressType } from "@/app/types/users.type";
+import { toast } from "sonner";
 
 interface StateType {
   id: number;
@@ -133,6 +134,12 @@ export default function AddressForm({
         router.push(`/dashboard/users/${userId}`);
         router.refresh();
       }
+      if (res.status === 201) {
+        toast.success("آدرس با موفقیت ایجاد شد");
+      }
+      if (res.status === 200) {
+        toast.success("آدرس با موفقیت ویرایش شد");
+      }
     } catch (err: any) {
       const msg = err.response?.data
         ? Object.values(err.response.data).flat().join(", ")
@@ -210,8 +217,20 @@ export default function AddressForm({
                 onChange={handleChange}
                 required
                 dir="ltr"
+                type="number"
+                inputMode="numeric"
+                pattern="\d{10}"
+                title="کد پستی باید 10 رقمی باشد"
+                placeholder="10 رقم"
+                maxLength={10}
                 className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-left text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
+              {formData.postal_code.length > 0 &&
+                formData.postal_code.length < 10 && (
+                  <p className="mt-1 text-xs text-rose-500">
+                    کد پستی باید ۱۰ رقم باشد ({formData.postal_code.length}/10)
+                  </p>
+                )}
             </div>
             <div>
               <label className="mb-2 block text-sm font-medium text-fg-primary">

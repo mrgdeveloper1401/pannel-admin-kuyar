@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+
+  allowedDevOrigins: ['10.125.189.253']
 };
 
 export default nextConfig;

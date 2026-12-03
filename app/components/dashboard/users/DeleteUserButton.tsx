@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Trash2, Loader2 } from "lucide-react";
 import { deleteUserAction } from "@/app/actions/user.action";
+import { toast } from "sonner";
 
 export default function DeleteUserButton({ userId }: { userId: number }) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -14,11 +15,13 @@ export default function DeleteUserButton({ userId }: { userId: number }) {
 
     setIsDeleting(true);
     const result = await deleteUserAction(userId);
-    
+
     if (result?.error) {
       alert(result.error);
       setIsDeleting(false);
     }
+
+    toast.success("حذف کاربر با موفقیت انجام شد");
   };
 
   return (

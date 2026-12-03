@@ -9,6 +9,7 @@ import { api } from "@/app/utils/config";
 import { PublicNotificationType } from "@/app/types/core.type";
 import BuildingSearch from "./BuildingSearch";
 import NeighborhoodSearch from "./NeighborhoodSearch";
+import { toast } from "sonner";
 
 interface Props {
   token: string;
@@ -67,6 +68,12 @@ export default function NotificationForm({ token, mode, initialData }: Props) {
       if (res.status === 200 || res.status === 201) {
         router.push("/dashboard/core/public_notifications");
         router.refresh();
+      }
+      if (res.status === 200) {
+        toast.success("اعلان با موفقیت ویرایش شد");
+      }
+      if (res.status === 201) {
+        toast.success("اعلان با موفقیت ایجاد شد");
       }
     } catch (err: any) {
       const msg = err.response?.data

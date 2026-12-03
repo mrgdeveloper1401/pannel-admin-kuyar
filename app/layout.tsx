@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import "./globals.css";
+import { Toaster } from "sonner";
 
 const dana = localFont({
   src: [
@@ -21,7 +22,10 @@ const dana = localFont({
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fa-ir" dir="rtl" className={dana.className}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster position="top-center" richColors theme="light" />
+      </body>
     </html>
   );
 }
