@@ -4,21 +4,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { X, Loader2 } from "lucide-react";
-import { SupportTicketType } from "@/app/types/ticket.type";
-import { updateTicket } from "@/app/actions/ticket.action";
+import { CATEGORIES, SupportTicketType } from "@/app/types/ticket.type";
+import { updateTicket } from "@/app/actions/ticket.action";;
 
 const STATUSES = [
   { value: "OPEN", label: "باز" },
   { value: "IN_PROGRESS", label: "در حال بررسی" },
   { value: "RESOLVED", label: "حل شده" },
   { value: "CLOSED", label: "بسته شده" },
-];
-
-const CATEGORIES = [
-  // مقادیر choices مدل SupportTicketCategory خودتان را اینجا بگذارید
-  { value: "technical", label: "فنی" },
-  { value: "financial", label: "مالی" },
-  { value: "other", label: "سایر" },
 ];
 
 export default function EditTicketModal({
@@ -37,7 +30,7 @@ export default function EditTicketModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);

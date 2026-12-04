@@ -8,6 +8,7 @@ import {
   SupportTicketsResponse,
 } from "@/app/types/ticket.type";
 import TicketActions from "@/app/components/dashboard/buildings/TicketActions";
+import CreateTicketButton from "@/app/components/dashboard/ticket/CreateTicketButton";
 
 // تابع کمکی برای رنگ وضعیت‌ها
 const getStatusColor = (status: string) => {
@@ -42,9 +43,8 @@ const getStatusLabel = (status: string) => {
 
 async function getTickets(search?: string, status?: string, page?: string) {
   const token = (await cookies()).get("access_token")?.value;
-  const url = new URL(`${baseurl}/admin/building/support_ticket/`);
+  const url = new URL(`${baseurl}/admin/ticket/support_ticket/`);
 
-  // فیلترها طبق بک‌اند شما (subject در فیلترها نبود، پس شاید سرچ نکند. اما status را داریم)
   if (status) url.searchParams.append("status", status);
   if (page) url.searchParams.append("page", page);
 
@@ -88,6 +88,7 @@ export default async function TicketsPage({
             مدیریت و پاسخگویی به درخواست‌های کاربران
           </p>
         </div>
+        <CreateTicketButton token={token!} />
       </div>
 
       {/* نوار جستجو و فیلتر */}

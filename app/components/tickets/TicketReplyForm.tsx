@@ -26,7 +26,7 @@ export default function TicketReplyForm({ token, ticketId }: Props) {
 
     try {
       const res = await api.post(
-        `/admin/building/support_ticket/${ticketId}/ticket_message/`,
+        `/admin/ticket/support_ticket/${ticketId}/ticket_message/`,
         { body },
         { headers: { Authorization: `Bearer ${token}` } },
       );
