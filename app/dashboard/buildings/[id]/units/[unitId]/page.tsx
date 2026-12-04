@@ -134,10 +134,10 @@ export default async function UnitDetailPage({
                 >
                   <div>
                     <p className="text-sm font-bold text-fg-primary">
-                      کاربر {mem.user_id}
+                      ایدی کاربر : {mem.user_id}
                     </p>
                     <p className="text-xs text-fg-secondary">
-                      {mem.role === "OWNER"
+                      نقش: {mem.role === "OWNER"
                         ? "مالک"
                         : mem.role === "TENANT"
                           ? "مستاجر"

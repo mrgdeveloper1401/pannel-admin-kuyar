@@ -9,6 +9,7 @@ import {
   Pencil,
   Flag,
   Eye,
+  MessageSquare,
 } from "lucide-react";
 import { baseurl } from "@/app/utils/config";
 import BuildingMap from "@/app/components/dashboard/buildings/BuildingMap";
@@ -16,6 +17,7 @@ import DeleteUnitButton from "@/app/components/dashboard/buildings/DeleteUnitBut
 import DeleteRedFlagButton from "@/app/components/dashboard/buildings/DeleteRedFlagButton";
 import ToggleRedFlagStatus from "@/app/components/dashboard/buildings/ToggleRedFlagStatus";
 import { BuildingUnitType, RedFlagType } from "@/app/types/buildign.type";
+import CreateConversationButton from "@/app/components/dashboard/conversations/CreateConversationButton";
 
 export default async function BuildingDetailPage({
   params,
@@ -118,6 +120,15 @@ export default async function BuildingDetailPage({
           </div>
         </div>
       </div>
+
+      {/* 👈 لینک به مکالمات */}
+      <Link
+        href={`/dashboard/buildings/${id}/conversations`}
+        className="inline-flex items-center gap-2 rounded-xl bg-brand-500/10 px-4 py-2 text-sm font-bold text-brand-500 transition hover:bg-brand-500/20"
+      >
+        <MessageSquare className="h-4 w-4" />
+        مکالمات ساختمان
+      </Link>
 
       {/* جدول واحدها */}
       <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
