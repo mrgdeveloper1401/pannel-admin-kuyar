@@ -4,7 +4,16 @@ import axios from "axios";
 export const baseurl =
   process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL;
 
-export const WS_BASE = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
+const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
+
+export function getWsBase() {
+  const url = new URL(WS_URL);
+  if (process.env.NODE_ENV === "production") {
+    url.protocol = "wss:";
+  }
+
+  return url.origin;
+}
 
 export const mapApiKey = process.env.NEXT_PUBLIC_MAP_API_KEY;
 

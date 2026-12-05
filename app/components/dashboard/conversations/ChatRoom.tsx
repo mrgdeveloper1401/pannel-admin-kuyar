@@ -1,7 +1,7 @@
 // app/components/dashboard/conversations/ChatRoom.tsx
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -10,9 +10,26 @@ import {
   Wifi,
   WifiOff,
   MessageSquare,
+  Paperclip,
+  X,
+  File as FileIcon,
+  Download,
 } from "lucide-react";
 import { useChatSocket } from "@/app/hooks/useChatSocket";
-import type { ChatMessageType, ConversationType } from "@/app/types/chat.type";
+import { uploadChatFile } from "@/app/actions/chat.action";
+import type {
+  ChatMessageType,
+  ConversationType,
+  UploadedFileType,
+} from "@/app/types/chat.type";
+
+interface PendingFile {
+  id: number;
+  url: string;
+  media_type: string | null;
+  media_size: number;
+  name: string;
+}
 
 export default function ChatRoom({
   token,
@@ -27,31 +44,74 @@ export default function ChatRoom({
 }) {
   const [messages, setMessages] = useState<ChatMessageType[]>(initialMessages);
   const [text, setText] = useState("");
+  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleIncoming = useCallback((msg: ChatMessageType) => {
+    setMessages((prev) => {
+      if (prev.some((m) => m.id === msg.id)) return prev;
+      return [...prev, msg];
+    });
+  }, []);
 
   const { isConnected, error, send } = useChatSocket({
     conversationId: conversation.id,
     token,
-    onMessage: (msg) => {
-      setMessages((prev) => {
-        // جلوگیری از تکرار (اگر پیام از REST هم آمده باشد)
-        if (prev.some((m) => m.id === msg.id)) return prev;
-        return [...prev, msg];
-      });
-    },
+    onMessage: handleIncoming,
   });
 
-  // اسکرول به پایین وقتی پیام جدید می‌آید
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
 
+  // آپلود فایل‌های انتخاب‌شده
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+
+    setIsUploading(true);
+    setUploadError(null);
+
+    try {
+      const uploaded: PendingFile[] = [];
+      for (const file of files) {
+        if (file.size > 20 * 1024 * 1024) {
+          throw new Error(`فایل ${file.name} بیش از 20 مگابایت است`);
+        }
+        const res: UploadedFileType = await uploadChatFile(token, file);
+        uploaded.push({
+          id: res.id,
+          url: res.message_file,
+          media_type: res.media_type,
+          media_size: res.media_size,
+          name: file.name,
+        });
+      }
+      setPendingFiles((prev) => [...prev, ...uploaded]);
+    } catch (err: any) {
+      setUploadError(err.message || "خطا در آپلود");
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const removePendingFile = (id: number) => {
+    setPendingFiles((prev) => prev.filter((f) => f.id !== id));
+  };
+
   const handleSend = (e: React.SubmitEvent) => {
     e.preventDefault();
     const content = text.trim();
-    if (!content) return;
-    if (send(content)) {
+    if (!content && pendingFiles.length === 0) return;
+
+    const fileIds = pendingFiles.map((f) => f.id);
+    if (send(content, fileIds)) {
       setText("");
+      setPendingFiles([]);
     }
   };
 
@@ -87,11 +147,7 @@ export default function ChatRoom({
                 : "bg-rose-500/10 text-rose-500"
             }`}
           >
-            {isConnected ? (
-              <Wifi className="h-3.5 w-3.5" />
-            ) : (
-              <WifiOff className="h-3.5 w-3.5" />
-            )}
+            {isConnected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
             {isConnected ? "متصل" : "قطع"}
           </div>
         </div>
@@ -104,35 +160,66 @@ export default function ChatRoom({
             </p>
           ) : (
             messages.map((msg) => (
-              <div
-                key={msg.id}
-                className="rounded-xl border border-border-subtle bg-bg-primary p-3"
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-fg-muted font-mono">
-                    کاربر {msg.sender_user_id}
-                  </span>
-                  <span className="text-[10px] text-fg-muted">
-                    {new Date(msg.created_at).toLocaleTimeString("fa-IR", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                </div>
-                <p className="text-sm text-fg-primary whitespace-pre-wrap">
-                  {msg.content}
-                </p>
-              </div>
+              <MessageBubble key={msg.id} msg={msg} />
             ))
           )}
           <div ref={bottomRef} />
         </div>
+
+        {/* فایل‌های در انتظار */}
+        {pendingFiles.length > 0 && (
+          <div className="border-t border-border-subtle p-3 flex flex-wrap gap-2">
+            {pendingFiles.map((f) => (
+              <div
+                key={f.id}
+                className="relative flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-primary px-2 py-1.5 text-xs"
+              >
+                {f.media_type?.startsWith("image/") ? (
+                  <img src={f.url} alt={f.name} className="h-8 w-8 rounded object-cover" />
+                ) : (
+                  <FileIcon className="h-4 w-4 text-fg-muted" />
+                )}
+                <span className="max-w-[120px] truncate text-fg-secondary">{f.name}</span>
+                <button
+                  type="button"
+                  onClick={() => removePendingFile(f.id)}
+                  className="text-rose-500 hover:text-rose-600"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* ارسال */}
         <form
           onSubmit={handleSend}
           className="border-t border-border-subtle p-3 flex items-center gap-2"
         >
+          {/* دکمه پیوست */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            onChange={handleFileSelect}
+            className="hidden"
+            accept="image/*,application/pdf,video/*"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={!isConnected || isUploading}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle text-fg-secondary transition hover:bg-bg-primary disabled:opacity-50"
+            title="پیوست فایل"
+          >
+            {isUploading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Paperclip className="h-5 w-5" />
+            )}
+          </button>
+
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -142,24 +229,96 @@ export default function ChatRoom({
           />
           <button
             type="submit"
-            disabled={!isConnected || !text.trim()}
+            disabled={!isConnected || (!text.trim() && pendingFiles.length === 0)}
             className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-3 font-bold text-white transition hover:bg-brand-600 disabled:opacity-50"
           >
-            {!isConnected ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4" />
-            )}
+            <Send className="h-4 w-4" />
             ارسال
           </button>
         </form>
 
-        {error && (
+        {(error || uploadError) && (
           <div className="border-t border-border-subtle p-2 text-xs text-rose-500 text-center">
-            {error}
+            {uploadError || error}
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+// کامپوننت نمایش پیام
+function MessageBubble({ msg }: { msg: ChatMessageType }) {
+  return (
+    <div className="rounded-xl border border-border-subtle bg-bg-primary p-3">
+      <div className="flex items-center justify-between mb-1">
+        <span className="text-xs text-fg-muted font-mono">
+          کاربر {msg.sender_user_id}
+        </span>
+        <span className="text-[10px] text-fg-muted">
+          {new Date(msg.created_at).toLocaleTimeString("fa-IR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </span>
+      </div>
+
+      {msg.content && (
+        <p className="text-sm text-fg-primary whitespace-pre-wrap">{msg.content}</p>
+      )}
+
+      {msg.message_files && msg.message_files.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {msg.message_files.map((f) => (
+            <FilePreview key={f.id} file={f} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FilePreview({ file }: { file: UploadedFileType }) {
+  const isImage = file.media_type?.startsWith("image/");
+  const isVideo = file.media_type?.startsWith("video/");
+
+  if (isImage) {
+    return (
+      <a
+        href={file.message_file}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block overflow-hidden rounded-lg border border-border-subtle"
+      >
+        <img
+          src={file.message_file}
+          alt="attachment"
+          className="max-h-48 max-w-xs object-cover"
+        />
+      </a>
+    );
+  }
+
+  if (isVideo) {
+    return (
+      <video
+        src={file.message_file}
+        controls
+        className="max-h-48 max-w-xs rounded-lg border border-border-subtle"
+      />
+    );
+  }
+
+  return (
+    <a
+      href={file.message_file}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex items-center gap-2 rounded-lg border border-border-subtle px-3 py-2 text-xs text-fg-secondary transition hover:bg-bg-secondary"
+    >
+      <FileIcon className="h-4 w-4" />
+      <span>دانلود فایل</span>
+      <Download className="h-3.5 w-3.5" />
+    </a>
   );
 }

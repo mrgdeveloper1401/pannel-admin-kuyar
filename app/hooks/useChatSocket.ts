@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import type { ChatMessageType } from "@/app/types/chat.type";
-import { WS_BASE } from "../utils/config";
+import { getWsBase } from "../utils/config";
 
 interface UseChatSocketOptions {
   conversationId: number | string;
@@ -33,7 +33,7 @@ export function useChatSocket({
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
     if (wsRef.current?.readyState === WebSocket.CONNECTING) return;
 
-    const url = `${WS_BASE}/ws/chat/${conversationId}/?token=${encodeURIComponent(token)}`;
+    const url = `${getWsBase()}/ws/chat/${conversationId}/?token=${encodeURIComponent(token)}`;
     const ws = new WebSocket(url);
     wsRef.current = ws;
 
@@ -86,12 +86,14 @@ export function useChatSocket({
     };
   }, [connect]);
 
-  const send = useCallback((content: string) => {
+  const send = useCallback((content: string, messageFileIds: number[] = []) => {
     if (wsRef.current?.readyState !== WebSocket.OPEN) {
       setError("اتصال برقرار نیست");
       return false;
     }
-    wsRef.current.send(JSON.stringify({ content }));
+    wsRef.current.send(
+      JSON.stringify({ content, message_file_ids: messageFileIds }),
+    );
     return true;
   }, []);
 

@@ -68,3 +68,21 @@ export async function sendMessage(
   }
   return res.json();
 }
+
+export async function uploadChatFile(token: string, file: File) {
+  const form = new FormData();
+  form.append("message_file", file);
+
+  const res = await fetch(`${baseurl}/admin/chat/upload_file_chat/`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    const msg = data ? Object.values(data).flat().join(" | ") : "خطا در آپلود فایل";
+    throw new Error(msg);
+  }
+  return res.json();   // { id, message_file, media_type, media_size, ... }
+}

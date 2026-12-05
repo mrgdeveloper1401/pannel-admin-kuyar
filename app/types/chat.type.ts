@@ -7,7 +7,7 @@ export interface ChatMessageType {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-  message_files?: MessageFileType[];
+  message_files?: UploadedFileType[];
 }
 
 export interface MessageFileType {
@@ -29,4 +29,16 @@ export interface ConversationType {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface UploadedFileType {
+  id: number;
+  message_file: {
+    id: number;
+    message_file: string; // URL
+    media_type: string | null;
+    media_size: number;
+  } | null;
+  media_type: string | null;
+  media_size: number;
 }
