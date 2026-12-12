@@ -18,6 +18,7 @@ export default function UserCreateForm({ token }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
+    username: "",
     first_name: "",
     last_name: "",
     phone: "",
@@ -214,6 +215,18 @@ export default function UserCreateForm({ token }: Props) {
                 <option value="Resident">ساکن/کاربر</option>
                 <option value="manager">مدیر ساختمان</option>
               </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-fg-primary">
+                نام کاربری
+              </label>
+              <input
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-border-subtle bg-bg-primary py-3 px-4 text-sm text-fg-primary outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+              />
             </div>
 
             <div className="flex items-center gap-6 pt-8">
